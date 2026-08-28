@@ -12,20 +12,20 @@ header{text-align:center;}
 header h1{font-size:16px;font-weight:600;color:#111;}
 header p{font-size:12px;color:#999;margin-top:3px;}
 
-.main{display:flex;gap:24px;align-items:flex-start;width:100%;max-width:1100px;}
+.main{display:flex;gap:24px;align-items:flex-start;width:100%;max-width:1280px;}
 
 /* ── Dual Screen ── */
 .preview-col{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;}
 .sl{font-size:11px;color:#aaa;letter-spacing:.4px;}
-.device{width:580px;border-radius:10px;overflow:hidden;border:2px solid #1a1a1a;background:#111;box-shadow:0 4px 20px rgba(0,0,0,.25);}
+.device{width:768px;border-radius:10px;overflow:hidden;border:2px solid #1a1a1a;background:#111;box-shadow:0 4px 20px rgba(0,0,0,.25);}
 
 /* Top screen: 1920×1080 = 16:9 */
-.scr-top{width:580px;height:326px;position:relative;background:#0d0d0d;overflow:hidden;}
+.scr-top{width:768px;height:432px;position:relative;background:#0d0d0d;overflow:hidden;}
 /* Middle bar: simulating device frame */
-.mid-bar{width:580px;height:18px;background:#0a0a0a;display:flex;align-items:center;justify-content:center;position:relative;}
+.mid-bar{width:768px;height:20px;background:#0a0a0a;display:flex;align-items:center;justify-content:center;position:relative;}
 .mid-dot{width:6px;height:6px;border-radius:50%;background:#333;}
 /* Bottom screen: 1920×360 = 16:3 */
-.scr-bot{width:580px;height:109px;position:relative;background:#0d0d0d;overflow:hidden;}
+.scr-bot{width:768px;height:144px;position:relative;background:#0d0d0d;overflow:hidden;}
 
 /* Media inside screens */
 .scr-top video,.scr-top img,.scr-bot video,.scr-bot img{
@@ -93,7 +93,7 @@ footer{font-size:12px;color:#ccc;text-align:center;}
     <span class="sl">PREVIEW</span>
 
     <!-- Top upload strip -->
-    <div class="upload-strip">
+    <div class="upload-strip" style="width:768px;">
       <span class="screen-label">TRÊN</span>
       <button onclick="document.getElementById('vup-top').click()">↑ Chọn media</button>
       <span id="fn-top">Chưa có media — 1920×1080</span>
@@ -135,14 +135,14 @@ footer{font-size:12px;color:#ccc;text-align:center;}
     </div>
 
     <!-- Bottom upload strip -->
-    <div class="upload-strip">
+    <div class="upload-strip" style="width:768px;">
       <span class="screen-label">DƯỚI</span>
       <button onclick="document.getElementById('vup-bot').click()">↑ Chọn media</button>
       <span id="fn-bot">Chưa có media — 1920×360</span>
       <input type="file" id="vup-bot" accept="video/*,image/*" style="display:none;">
     </div>
 
-    <span class="sl">Thu nhỏ ~30%</span>
+    <span class="sl">Thu nhỏ ~40%</span>
   </div>
 
   <!-- Controls -->
@@ -155,8 +155,8 @@ footer{font-size:12px;color:#ccc;text-align:center;}
 
     <div class="row2">
       <div>
-        <label class="lbl">Cỡ chữ — <b id="fsv">9</b>px <small>(≈<span id="fsvr">36</span>px)</small></label>
-        <input type="range" id="fsr" min="7" max="24" value="9" step="1">
+        <label class="lbl">Cỡ chữ — <b id="fsv">12</b>px <small>(≈<span id="fsvr">48</span>px)</small></label>
+        <input type="range" id="fsr" min="7" max="24" value="12" step="1">
       </div>
       <div>
         <label class="lbl">Tốc độ chạy — <b id="sv">50</b>px/s</label>
@@ -231,8 +231,8 @@ footer{font-size:12px;color:#ccc;text-align:center;}
           <input type="range" id="opr" min="5" max="95" value="20" step="5">
         </div>
         <div>
-          <label class="lbl">Chiều cao — <b id="hv">15</b>px</label>
-          <input type="range" id="hr" min="5" max="109" value="15" step="1">
+          <label class="lbl">Chiều cao — <b id="hv">17</b>px</label>
+          <input type="range" id="hr" min="5" max="144" value="17" step="1">
         </div>
       </div>
 
@@ -298,12 +298,12 @@ document.getElementById('vup-bot').onchange = function(e) {
 const overlay = document.getElementById('ht-overlay');
 const ht = document.getElementById('ht-text');
 const ti = document.getElementById('ti');
-const BOT_W = 580; // bottom screen display width
+const BOT_W = 768; // bottom screen display width
 
 let posX=BOT_W, spd=50, paused=false, going=true, lt=null;
 let bgMode='dark', darkRGB='0,0,0', solidRGB='204,0,0', tRGB='255,255,255';
-let fSize=9, fFamily="'Inter',sans-serif", fontBold=true, fontItalic=false;
-let opacity=0.2, barH=15, barW=100;
+let fSize=12, fFamily="'Inter',sans-serif", fontBold=true, fontItalic=false;
+let opacity=0.2, barH=17, barW=100;
 
 function applyBg() {
   const a = opacity;
