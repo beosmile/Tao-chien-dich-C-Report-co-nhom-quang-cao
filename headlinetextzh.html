@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双屏 — Headline Text 演示</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto:wght@400;700&family=Oswald:wght@400;600&family=Bebas+Neue&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#1a1a1a;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 20px;gap:18px;}
+header{text-align:center;}
+header h1{font-size:16px;font-weight:600;color:#111;}
+header p{font-size:12px;color:#999;margin-top:3px;}
+
+.main{display:flex;gap:24px;align-items:flex-start;width:100%;max-width:1280px;}
+
+/* ── Dual Screen ── */
+.preview-col{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.sl{font-size:11px;color:#aaa;letter-spacing:.4px;}
+.device{width:768px;border-radius:10px;overflow:hidden;border:2px solid #1a1a1a;background:#111;box-shadow:0 4px 20px rgba(0,0,0,.25);}
+
+/* Top screen: 1920×1080 = 16:9 */
+.scr-top{width:768px;height:432px;position:relative;background:#0d0d0d;overflow:hidden;}
+/* Middle bar: simulating device frame */
+.mid-bar{width:768px;height:20px;background:#0a0a0a;display:flex;align-items:center;justify-content:center;position:relative;}
+.mid-dot{width:6px;height:6px;border-radius:50%;background:#333;}
+/* Bottom screen: 1920×360 = 16:3 */
+.scr-bot{width:768px;height:144px;position:relative;background:#0d0d0d;overflow:hidden;}
+
+/* Media inside screens */
+.scr-top video,.scr-top img,.scr-bot video,.scr-bot img{
+  width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1;display:none;
+}
+/* Upload placeholder */
+.no-media{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background .15s;}
+.no-media:hover{background:rgba(255,255,255,.04);}
+.no-media svg{opacity:.12;}
+.no-media span{font-size:9px;color:rgba(255,255,255,.2);text-align:center;letter-spacing:.8px;line-height:1.9;}
+.scr-top .no-media span{font-size:10px;}
+
+/* Headline Text overlay on bottom screen */
+#ht-overlay{position:absolute;bottom:0;z-index:5;overflow:hidden;}
+#ht-text{position:absolute;white-space:nowrap;font-weight:700;letter-spacing:.4px;padding:0 6px;}
+
+/* Upload info strip above each screen */
+.upload-strip{width:580px;display:flex;align-items:center;gap:8px;padding:4px 0;}
+.upload-strip button{font-size:11px;padding:4px 10px;border:1px solid #ccc;border-radius:5px;background:#fff;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.upload-strip button:hover{background:#f5f5f5;}
+.upload-strip span{font-size:11px;color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.screen-label{font-size:10px;color:#999;letter-spacing:.5px;font-weight:500;flex-shrink:0;}
+
+/* ── Controls ── */
+.ctrl-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px;}
+.lbl{display:block;font-size:13px;color:#555;margin-bottom:4px;}
+.lbl b{font-weight:600;color:#111;}
+.lbl small{font-size:11px;color:#aaa;}
+textarea,input[type=range]{width:100%;}
+textarea{resize:vertical;font-size:13px;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-family:inherit;background:#fff;color:#111;outline:none;}
+textarea:focus{border-color:#888;}
+input[type=range]{accent-color:#333;cursor:pointer;}
+.pills{display:flex;gap:4px;flex-wrap:wrap;}
+.pill{flex:1;padding:5px 3px;font-size:11px;text-align:center;cursor:pointer;border:1px solid #ddd;color:#777;background:#fff;border-radius:6px;white-space:nowrap;user-select:none;transition:all .12s;}
+.pill:hover{border-color:#bbb;color:#333;}
+.pill.on{border-color:#333;color:#111;background:#f0f0f0;font-weight:500;}
+.sws{display:flex;gap:6px;flex-wrap:wrap;}
+.sw{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+.sw.on{outline:2.5px solid #111;outline-offset:2px;}
+.row2{display:flex;gap:12px;}
+.row2>div{flex:1;}
+.sep{border:none;border-top:1px solid #e5e5e5;margin:2px 0;}
+.box{background:#f8f8f8;border:1px solid #e8e8e8;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:9px;}
+.box-title{font-size:10px;font-weight:600;color:#999;letter-spacing:.6px;text-transform:uppercase;}
+.style-btn{width:32px;height:32px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#555;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.style-btn:hover{border-color:#bbb;}
+.style-btn.on{border-color:#333;background:#111;color:#fff;}
+.btn{padding:8px 12px;font-size:13px;font-weight:500;border:1px solid #ccc;border-radius:6px;background:#fff;color:#111;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:#f5f5f5;}
+#cr,#dark-row{display:none;}
+
+footer{font-size:12px;color:#ccc;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <h1>双屏 — Headline Text 演示</h1>
+  <p>上屏: 1920×1080 · 下屏: 1920×360</p>
+</header>
+
+<div class="main">
+
+  <!-- Preview -->
+  <div class="preview-col">
+    <span class="sl">预览</span>
+
+    <!-- Top upload strip -->
+    <div class="upload-strip" style="width:768px;">
+      <span class="screen-label">上屏</span>
+      <button onclick="document.getElementById('vup-top').click()">↑ 选择媒体</button>
+      <span id="fn-top">未选择媒体 — 1920×1080</span>
+      <input type="file" id="vup-top" accept="video/*,image/*" style="display:none;">
+    </div>
+
+    <div class="device">
+      <!-- Top screen 1920×1080 -->
+      <div class="scr-top">
+        <video id="av-top" autoplay loop muted playsinline></video>
+        <img id="img-top" alt="">
+        <div class="no-media" id="no-top" onclick="document.getElementById('vup-top').click()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.3">
+            <rect x="3" y="3" width="18" height="13" rx="2"/>
+            <path d="m10 8 5 3.5-5 3.5V8Z"/>
+            <path d="M8 21h8M12 17v4"/>
+          </svg>
+          <span>点击选择<br>上方广告媒体<br>1920 × 1080</span>
+        </div>
+      </div>
+
+      <!-- Middle bar -->
+      <div class="mid-bar"><div class="mid-dot"></div></div>
+
+      <!-- Bottom screen 1920×360 -->
+      <div class="scr-bot">
+        <video id="av-bot" autoplay loop muted playsinline></video>
+        <img id="img-bot" alt="">
+        <div class="no-media" id="no-bot" onclick="document.getElementById('vup-bot').click()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.3">
+            <rect x="3" y="3" width="18" height="13" rx="2"/>
+            <path d="m10 8 5 3.5-5 3.5V8Z"/>
+          </svg>
+          <span>点击选择下方媒体 — 1920 × 360</span>
+        </div>
+        <!-- Headline Text overlay -->
+        <div id="ht-overlay"><div id="ht-text"></div></div>
+      </div>
+    </div>
+
+    <!-- Bottom upload strip -->
+    <div class="upload-strip" style="width:768px;">
+      <span class="screen-label">下屏</span>
+      <button onclick="document.getElementById('vup-bot').click()">↑ 选择媒体</button>
+      <span id="fn-bot">未选择媒体 — 1920×360</span>
+      <input type="file" id="vup-bot" accept="video/*,image/*" style="display:none;">
+    </div>
+
+    <span class="sl">缩小约40%</span>
+  </div>
+
+  <!-- Controls -->
+  <div class="ctrl-col">
+
+    <div>
+      <label class="lbl">滚动文字</label>
+      <textarea id="ti" rows="3">这是在双屏上运行的Headline Text演示</textarea>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label class="lbl">字体大小 — <b id="fsv">12</b>px <small>(实际<span id="fsvr">48</span>px)</small></label>
+        <input type="range" id="fsr" min="7" max="24" value="12" step="1">
+      </div>
+      <div>
+        <label class="lbl">滚动速度 — <b id="sv">50</b>px/s</label>
+        <input type="range" id="sr" min="20" max="300" value="50" step="5">
+      </div>
+    </div>
+
+    <div class="row2" style="align-items:flex-end;">
+      <div>
+        <label class="lbl">字体</label>
+        <div class="pills">
+          <div class="pill ff" data-ff="system-ui">默认</div>
+          <div class="pill ff on" data-ff="'Inter',sans-serif">Inter</div>
+          <div class="pill ff" data-ff="Roboto,sans-serif">Roboto</div>
+          <div class="pill ff" data-ff="Oswald,sans-serif">Oswald</div>
+          <div class="pill ff" data-ff="'Bebas Neue',sans-serif">Bebas</div>
+          <div class="pill ff" data-ff="Montserrat,sans-serif">Montserrat</div>
+        </div>
+      </div>
+      <div style="flex:0 0 auto;">
+        <label class="lbl">字体样式</label>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-bold" class="style-btn on" onclick="toggleBold()"><b>B</b></button>
+          <button id="btn-italic" class="style-btn" onclick="toggleItalic()"><i>I</i></button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <div class="box">
+      <span class="box-title">文字背景</span>
+
+      <div>
+        <label class="lbl" style="margin-bottom:6px;">背景样式</label>
+        <div class="pills">
+          <div class="pill bg" data-m="clear">透明</div>
+          <div class="pill bg on" data-m="dark">半透明</div>
+          <div class="pill bg" data-m="color">纯色</div>
+          <div class="pill bg" data-m="gradient">渐变</div>
+        </div>
+      </div>
+
+      <div id="dark-row">
+        <label class="lbl" style="margin-bottom:6px;">半透明颜色</label>
+        <div class="sws">
+          <div class="sw dc on" data-dc="0,0,0" style="background:#000;"></div>
+          <div class="sw dc" data-dc="160,0,0" style="background:#a00;"></div>
+          <div class="sw dc" data-dc="0,30,100" style="background:#001e64;"></div>
+          <div class="sw dc" data-dc="0,60,20" style="background:#003c14;"></div>
+          <div class="sw dc" data-dc="60,0,100" style="background:#3c0064;"></div>
+          <div class="sw dc" data-dc="190,110,0" style="background:#be6e00;"></div>
+          <div class="sw dc" data-dc="255,255,255" style="background:#fff;border-color:#ccc;"></div>
+        </div>
+      </div>
+
+      <div id="cr">
+        <label class="lbl" style="margin-bottom:6px;">背景颜色</label>
+        <div class="sws">
+          <div class="sw bc on" data-bc="204,0,0" style="background:#CC0000;"></div>
+          <div class="sw bc" data-bc="232,92,0" style="background:#E85C00;"></div>
+          <div class="sw bc" data-bc="0,85,165" style="background:#0055A5;"></div>
+          <div class="sw bc" data-bc="0,107,60" style="background:#006B3C;"></div>
+          <div class="sw bc" data-bc="91,45,142" style="background:#5B2D8E;"></div>
+          <div class="sw bc" data-bc="26,26,26" style="background:#1A1A1A;"></div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label class="lbl">透明度 — <b id="opv">20</b>%</label>
+          <input type="range" id="opr" min="5" max="95" value="20" step="5">
+        </div>
+        <div>
+          <label class="lbl">高度 — <b id="hv">17</b>px</label>
+          <input type="range" id="hr" min="5" max="144" value="17" step="1">
+        </div>
+      </div>
+
+      <div>
+        <label class="lbl">宽度 — <b id="wv">100</b>%</label>
+        <input type="range" id="wr" min="20" max="100" value="100" step="5">
+      </div>
+    </div>
+
+    <div>
+      <label class="lbl">文字颜色</label>
+      <div class="sws">
+        <div class="sw tc on" data-tc="255,255,255" style="background:#fff;border-color:#ccc;"></div>
+        <div class="sw tc" data-tc="255,224,64" style="background:#FFE040;"></div>
+        <div class="sw tc" data-tc="102,255,204" style="background:#66FFCC;"></div>
+        <div class="sw tc" data-tc="255,136,136" style="background:#FF8888;"></div>
+        <div class="sw tc" data-tc="0,0,0" style="background:#000;border-color:#ccc;"></div>
+      </div>
+    </div>
+
+    <button id="btn-pause" class="btn">⏸ 暂停</button>
+
+  </div>
+</div>
+
+<footer>Chicilon Media — 双屏 Headline Text 演示</footer>
+
+<script>
+// ── Media upload ──
+function loadMedia(file, vidEl, imgEl, noEl, labelEl) {
+  const url = URL.createObjectURL(file);
+  const isVid = file.type.startsWith('video/');
+  noEl.style.display = 'none';
+  if (isVid) {
+    imgEl.style.display = 'none';
+    vidEl.style.display = 'block';
+    vidEl.src = url; vidEl.play();
+  } else {
+    vidEl.style.display = 'none';
+    imgEl.style.display = 'block';
+    imgEl.src = url;
+  }
+  const name = file.name.length > 36 ? file.name.slice(0,34)+'…' : file.name;
+  labelEl.textContent = name;
+}
+
+document.getElementById('vup-top').onchange = function(e) {
+  if (e.target.files[0]) loadMedia(e.target.files[0],
+    document.getElementById('av-top'),
+    document.getElementById('img-top'),
+    document.getElementById('no-top'),
+    document.getElementById('fn-top'));
+};
+document.getElementById('vup-bot').onchange = function(e) {
+  if (e.target.files[0]) loadMedia(e.target.files[0],
+    document.getElementById('av-bot'),
+    document.getElementById('img-bot'),
+    document.getElementById('no-bot'),
+    document.getElementById('fn-bot'));
+};
+
+// ── Headline Text ──
+const overlay = document.getElementById('ht-overlay');
+const ht = document.getElementById('ht-text');
+const ti = document.getElementById('ti');
+const BOT_W = 768; // bottom screen display width
+
+let posX=BOT_W, spd=50, paused=false, going=true, lt=null;
+let bgMode='dark', darkRGB='0,0,0', solidRGB='204,0,0', tRGB='255,255,255';
+let fSize=12, fFamily="'Inter',sans-serif", fontBold=true, fontItalic=false;
+let opacity=0.2, barH=17, barW=100;
+
+function applyBg() {
+  const a = opacity;
+  if (bgMode==='clear') {
+    overlay.style.background='transparent';
+    ht.style.textShadow='-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 8px rgba(0,0,0,.9)';
+  } else if (bgMode==='dark') {
+    overlay.style.background='rgba('+darkRGB+','+a+')'; ht.style.textShadow='none';
+  } else if (bgMode==='color') {
+    overlay.style.background='rgba('+solidRGB+','+a+')'; ht.style.textShadow='none';
+  } else if (bgMode==='gradient') {
+    overlay.style.background='linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,'+a+'))';
+    ht.style.textShadow='0 1px 4px rgba(0,0,0,.7)';
+  }
+}
+
+function applySize() {
+  overlay.style.height = barH+'px';
+  overlay.style.width = barW+'%';
+  overlay.style.left = ((100-barW)/2)+'%';
+  if (bgMode==='gradient') {
+    const lh = Math.max(Math.round(fSize*1.8), Math.round(barH*.55));
+    ht.style.top = Math.max(0,barH-lh)+'px'; ht.style.lineHeight = lh+'px';
+  } else {
+    ht.style.top='0'; ht.style.lineHeight = barH+'px';
+  }
+  ht.style.fontSize = fSize+'px';
+  ht.style.fontFamily = fFamily;
+  ht.style.fontWeight = fontBold ? '700' : '400';
+  ht.style.fontStyle = fontItalic ? 'italic' : 'normal';
+}
+
+function applyMode(m) {
+  bgMode=m;
+  document.getElementById('dark-row').style.display = m==='dark' ? 'block' : 'none';
+  document.getElementById('cr').style.display = m==='color' ? 'block' : 'none';
+  applyBg(); applySize();
+}
+
+function toggleBold() {
+  fontBold=!fontBold;
+  document.getElementById('btn-bold').classList.toggle('on',fontBold);
+  applySize();
+}
+function toggleItalic() {
+  fontItalic=!fontItalic;
+  document.getElementById('btn-italic').classList.toggle('on',fontItalic);
+  applySize();
+}
+
+function frame(t) {
+  if (going && !paused && lt!==null) {
+    posX -= spd*(t-lt)/1000;
+    if (posX < -(ht.offsetWidth+20)) posX = BOT_W;
+    ht.style.transform = 'translateX('+Math.round(posX)+'px)';
+  }
+  lt=t; requestAnimationFrame(frame);
+}
+
+ht.style.color = 'rgba(255,255,255,1)';
+applyMode('dark');
+ht.textContent = ti.value;
+requestAnimationFrame(frame);
+
+ti.addEventListener('input', () => ht.textContent = ti.value);
+
+document.getElementById('sr').oninput = e => { spd=+e.target.value; document.getElementById('sv').textContent=spd; };
+document.getElementById('fsr').oninput = e => { fSize=+e.target.value; document.getElementById('fsv').textContent=fSize; document.getElementById('fsvr').textContent=fSize*4; applySize(); };
+document.getElementById('opr').oninput = e => { opacity=+e.target.value/100; document.getElementById('opv').textContent=e.target.value; applyBg(); };
+document.getElementById('hr').oninput = e => { barH=+e.target.value; document.getElementById('hv').textContent=barH; applySize(); };
+document.getElementById('wr').oninput = e => { barW=+e.target.value; document.getElementById('wv').textContent=barW; applySize(); };
+
+document.getElementById('btn-pause').onclick = function() {
+  paused=!paused; lt=null;
+  this.textContent = paused ? '▶ 继续' : '⏸ 暂停';
+  // Also pause/play videos
+  ['av-top','av-bot'].forEach(id => {
+    const v = document.getElementById(id);
+    if (v.src) paused ? v.pause() : v.play();
+  });
+};
+
+document.querySelectorAll('.pill.bg').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.pill.bg').forEach(el=>el.classList.remove('on'));
+  b.classList.add('on'); applyMode(b.dataset.m);
+});
+document.querySelectorAll('.pill.ff').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.pill.ff').forEach(el=>el.classList.remove('on'));
+  b.classList.add('on'); fFamily=b.dataset.ff; applySize();
+});
+document.querySelectorAll('.sw.dc').forEach(s => s.onclick = () => {
+  document.querySelectorAll('.sw.dc').forEach(el=>el.classList.remove('on'));
+  s.classList.add('on'); darkRGB=s.dataset.dc; if(bgMode==='dark') applyBg();
+});
+document.querySelectorAll('.sw.bc').forEach(s => s.onclick = () => {
+  document.querySelectorAll('.sw.bc').forEach(el=>el.classList.remove('on'));
+  s.classList.add('on'); solidRGB=s.dataset.bc; if(bgMode==='color') applyBg();
+});
+document.querySelectorAll('.sw.tc').forEach(s => s.onclick = () => {
+  document.querySelectorAll('.sw.tc').forEach(el=>el.classList.remove('on'));
+  s.classList.add('on'); tRGB=s.dataset.tc; ht.style.color='rgba('+tRGB+',1)';
+});
+</script>
+</body>
+</html>
